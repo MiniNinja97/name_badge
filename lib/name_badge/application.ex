@@ -1,8 +1,4 @@
 defmodule NameBadge.Application do
-  # See https://hexdocs.pm/elixir/Application.html
-  # for more information on OTP Applications
-  @moduledoc false
-
   use Application
 
   @target Mix.target()
@@ -13,37 +9,30 @@ defmodule NameBadge.Application do
 
     children =
       [
-        # Children for all targets
-        # Starts a worker by calling: NameBadge.Worker.start_link(arg)
-        # {NameBadge.Worker, arg},
-        {Registry, name: NameBadge.Registry, keys: :duplicate},
-        NameBadge.Socket
+        {Registry, name: NameBadge.Registry, keys: :duplicate}
       ] ++ target_children(@target)
 
-    # See https://hexdocs.pm/elixir/Supervisor.html
-    # for other strategies and supported options
     opts = [strategy: :one_for_one, name: NameBadge.Supervisor]
     Supervisor.start_link(children, opts)
   end
 
-  # List all child processes to be supervised
+  ## HOST (din dator)
   defp target_children(:host) do
     [
-      {Phoenix.PubSub, name: NameBadge.PubSub},
       NameBadge.DisplayMock,
       NameBadge.BatteryMock,
-      NameBadge.ScreenManager,
-      {PhoenixPlayground, live: NameBadge.PreviewLive}
+      NameBadge.SingleView
     ]
   end
 
+  ## HÅRDVARA (din skärm)
   defp target_children(_target) do
     [
       button_spec(:button_1),
       button_spec(:button_2),
       NameBadge.Battery,
       NameBadge.Display,
-      NameBadge.ScreenManager
+      NameBadge.SingleView
     ]
   end
 
@@ -52,6 +41,7 @@ defmodule NameBadge.Application do
     Supervisor.child_spec(spec, id: button_name)
   end
 
+  ## WIFI (oförändrad)
   if Mix.target() == :host do
     defp setup_wifi(), do: :ok
   else
@@ -70,7 +60,8 @@ defmodule NameBadge.Application do
     end
 
     defp wlan0_configured?() do
-      VintageNet.get_configuration("wlan0") |> VintageNetWiFi.network_configured?()
+      VintageNet.get_configuration("wlan0")
+      |> VintageNetWiFi.network_configured?()
     catch
       _, _ -> false
     end

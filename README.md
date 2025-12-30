@@ -145,3 +145,7 @@ This is a project by [Protolux Electronics](https://protolux.io), the small
 Nerves-focused consultancy that I run. We do custom hardware and software for
 IoT, industrial automation, and more. If you have a project in mind, let's get
 in touch!
+
+## Restart the wifi 
+VintageNetWiFi.quick_configure("namn på wifi", "lösenord till")
+
